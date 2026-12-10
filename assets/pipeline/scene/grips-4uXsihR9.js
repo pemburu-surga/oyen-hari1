@@ -1,0 +1,1 @@
+const i=.47,O=(h,s,c,e=.18)=>{const r=(t=>{const o=Math.hypot(...t)||1;return t.map(p=>p/o)})(c),n="right";return{[n]:s.map((t,o)=>t-r[o]*.47),[n+"Dir"]:r,[n+"Open"]:e}};export{i as FORK_LEN,O as forkAt};
