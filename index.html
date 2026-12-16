@@ -7,24 +7,42 @@
 <link rel="icon" href="data:,">
 <title>Sehari Bareng Oyen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
 <script>
 /* Game selalu mendatar (arahan Rahmad, 10 Des 2026). HP dipegang tegak: seluruh #app diputar 90 derajat searah jarum jam,
    lebar dan tingginya ditukar, tanpa layar "Putar HP". html.mob = layar game pendek (HP mendatar): tata letak ringkas. */
 (function(){var r=document.documentElement,coarse=matchMedia('(pointer:coarse)');
  function layar(){var w=innerWidth,h=innerHeight,rot=h>w&&w<=760&&coarse.matches,W=rot?h:w,H=rot?w:h;
-  r.classList.toggle('rot',rot);r.classList.toggle('mob',H<=520);r.style.setProperty('--appW',W+'px');r.style.setProperty('--appH',H+'px');}
+  r.classList.toggle('rot',rot);r.classList.toggle('mob',H<=520);r.style.setProperty('--appW',W+'px');r.style.setProperty('--appH',H+'px');
+  /* UI Modern: the Figma frame is 844×390; the UI layer is drawn at that size and scaled to the screen */
+  r.style.setProperty('--k',Math.max(.72,Math.min(1.7,Math.min(W/844,H/390))).toFixed(4));}
  window.SBO_LAYAR=layar;layar();addEventListener('resize',layar);addEventListener('orientationchange',function(){setTimeout(layar,60);});
  addEventListener('pointerdown',function(){try{var l=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(l&&l.catch)l.catch(function(){});}catch(e){}},{once:true});})();
 </script>
 <style>
-/* Layar muat di atas #fade (dulu tertutup layar hitam, 11 Des 2026) dan tampil sebelum CSS game termuat */
-#loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0d0f17;color:#fff;font:600 17px Inter,system-ui,sans-serif}
+/* UI Modern (16 Des 2026): image paths are relative to this page; the script after this block turns them into absolute addresses.
+   The loading screen is styled here too, so it shows before the game's CSS arrives. */
+:root{--i-hati:url(sehari/ui/i-hati.svg);--i-bolt:url(sehari/ui/i-bolt.svg);--i-money:url(sehari/ui/i-money.svg);--i-siang:url(sehari/ui/i-siang.svg);--i-moon:url(sehari/ui/i-moon.svg);--i-gear:url(sehari/ui/i-gear.svg);--i-tick:url(sehari/ui/i-tick.svg);--i-arrow:url(sehari/ui/i-arrow.svg);--i-retry:url(sehari/ui/i-retry.svg);--i-home:url(sehari/ui/i-home.svg);--i-play:url(sehari/ui/i-play.svg);--i-gift:url(sehari/ui/i-gift.svg);--i-out:url(sehari/ui/i-out.svg);--i-mail:url(sehari/ui/i-mail.svg);--i-check:url(sehari/ui/i-check.svg);--i-kilau:url(sehari/ui/i-kilau.svg);--i-calendar:url(sehari/ui/i-calendar.svg);--i-pin:url(sehari/ui/i-pin.svg);--i-paw:url(sehari/ui/i-paw.svg);--i-trophy:url(sehari/ui/i-trophy.svg);--i-idea:url(sehari/ui/i-idea.svg);--i-clock:url(sehari/ui/i-clock.svg);--i-broken:url(sehari/ui/i-broken.svg);--i-speaker:url(sehari/ui/i-speaker.svg);--i-music:url(sehari/ui/i-music.svg);--i-graphic:url(sehari/ui/i-graphic.svg);--i-phone:url(sehari/ui/i-phone.svg);--i-chat:url(sehari/ui/i-chat.svg);--i-rice:url(sehari/ui/i-rice.svg);--i-coffee:url(sehari/ui/i-coffee.svg);--i-note:url(sehari/ui/i-note.svg);--i-first-aid:url(sehari/ui/i-first-aid.svg);--i-walk:url(sehari/ui/i-walk.svg);--i-bag:url(sehari/ui/i-bag.svg);--i-shirt:url(sehari/ui/i-shirt.svg);--i-broom:url(sehari/ui/i-broom.svg);--i-wallet:url(sehari/ui/i-wallet.svg);--i-users:url(sehari/ui/i-users.svg);--i-laptop:url(sehari/ui/i-laptop.svg);--i-book:url(sehari/ui/i-book.svg);--i-chats:url(sehari/ui/i-chats.svg);--i-camera:url(sehari/ui/i-camera.svg);--i-game:url(sehari/ui/i-game.svg);--i-sign:url(sehari/ui/i-sign.svg);--i-device:url(sehari/ui/i-device.svg);--i-send:url(sehari/ui/i-send.svg);--i-save:url(sehari/ui/i-save.svg);--i-bus:url(sehari/ui/i-bus.svg);--img-burst:url(sehari/ui/bg-burst.jpg);--img-hadiah:url(sehari/ui/bg-hadiah.jpg);--img-ilus:url(sehari/ui/ilustrasi-misi.png)}
+html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
+#app{position:fixed;inset:0;overflow:hidden}
+#ui{position:absolute;left:0;top:0;width:calc(var(--appW,100vw) / var(--k,1));height:calc(var(--appH,100vh) / var(--k,1));transform:scale(var(--k,1));transform-origin:0 0}
+#loading{position:absolute;inset:0;z-index:50;background:#13203d url(sehari/ui/bg-burst.jpg) center/cover;display:flex;flex-direction:column;align-items:center;padding-top:27px;color:#eff3ff;font-family:Nunito,system-ui,sans-serif}
 #loading.hidden{display:none}
-#loading .ld{display:grid;gap:14px;justify-items:center}
-#loading .track{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
-#ldBar{display:block;height:100%;width:3%;background:#F5B83D;transition:width .25s}
+#loading .potret{position:relative;width:138px;height:138px;border-radius:69px;background:linear-gradient(#ffe697,#ffa121);border:4px solid #fff9e9;box-shadow:0 5px 0 #0b132a;overflow:hidden;box-sizing:border-box}
+#loading .potret img{position:absolute;left:2px;bottom:-4px;width:130px;height:130px;object-fit:contain}
+#loading .namaGame{margin-top:-21px;text-align:center;position:relative}
+#loading .namaGame b{display:block;font:900 36px/45px Nunito,system-ui,sans-serif;color:#fff9e9;-webkit-text-stroke:8px #19233d;paint-order:stroke fill;text-shadow:0 4px 0 #0b142c}
+#loading .namaGame strong{display:block;margin-top:-13px;font:900 65px/78px Nunito,system-ui,sans-serif;color:#ffcb43;-webkit-text-stroke:8px #19233d;paint-order:stroke fill;text-shadow:0 5px 0 #0b142c}
+#loading .track{margin-top:29px;width:320px;height:18px;border-radius:10px;background:#10192d;border:1.5px solid #607594;padding:2.5px;box-sizing:border-box;overflow:hidden}
+#ldBar{display:block;height:100%;border-radius:6px;background:linear-gradient(#ffe687,#ffaa22);width:3%;transition:width .25s}
+#ldTxt{margin-top:12px;font:800 16px/22px Nunito,system-ui,sans-serif;color:#eff3ff}
 </style>
+<script>
+/* A url() inside a custom property resolves where var() uses it. In the built game that is the CSS file under assets/, not this page,
+   so the image variables above are set again as absolute addresses (the same files locally and under the GitHub Pages sub-path). */
+(function(){var s=document.currentScript.previousElementSibling,re=/(--[\w-]+):url\(([^)]+)\)/g,m,r=document.documentElement.style;
+ while((m=re.exec(s.textContent)))r.setProperty(m[1],'url("'+new URL(m[2],document.baseURI).href+'")');})();
+</script>
 <script>
 /* Model Oyen (2 file, ±21 MB mentah, ±9 MB terkompresi) diunduh BERSAMAAN sejak HTML dibaca (dulu berurutan, setelah semua
    modul JS), dengan bar kemajuan. Rig.js memanggil fetch() untuk file yang sama; panggilan itu dilayani dari unduhan ini.
@@ -44,54 +62,64 @@
   <script type="module" crossorigin src="./assets/_virtual/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="./assets/sehari-minggu1.html-l0sNRNKZ.js"></script>
   <script type="module" crossorigin src="./assets/_virtual/preload-helper-C7L2DPRd.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/ikon-pilihan-1uztYe7A.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/hari1-data-B1Z_RsQi.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/minggu1-data-CtvTHleR.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/minggu2-data-yQJXNAj8.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu1-play-vqT27vk7.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu2-play-CaBzbTdW.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu3-data-DIvppQj9.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu3-play-CO8hxXEC.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu4-data-CszxVlwX.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu4-play-DnTPXFcs.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/zones-D4BMwEA-.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/audio-zHXO7T-h.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu1-BUKHH_X6.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/src/sehari/hari1-CkQu9RQn.css">
-  <link rel="stylesheet" crossorigin href="./assets/src/sehari/minggu1-D_-MRZ08.css">
+  <script type="module" crossorigin src="./assets/src/sehari/minggu1-play-CGaY-mVP.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu2-play-B1_aKk6a.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu3-data-BZLjjpK-.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu3-play-CTY0le4G.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu4-data-CIACq-ko.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu4-play-DDXfYbGo.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/zones-BXhA8yV1.js"></script>
+  <script type="module" crossorigin src="./assets/node_modules/three/build/three.core-Ck-_m4xT.js"></script>
+  <script type="module" crossorigin src="./assets/src/cartoon-v5/primitives-DC_00F5C.js"></script>
+  <script type="module" crossorigin src="./assets/src/classic3d/Toon-BdinldYU.js"></script>
+  <script type="module" crossorigin src="./assets/node_modules/three/build/three.module-fMqAWeo4.js"></script>
+  <script type="module" crossorigin src="./assets/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry-NhsVe_kd.js"></script>
+  <script type="module" crossorigin src="./assets/src/krl/Props-Cr3l2WqA.js"></script>
+  <script type="module" crossorigin src="./assets/src/jumat/Props-Deegz8E9.js"></script>
+  <script type="module" crossorigin src="./assets/src/temenloker/Set-B5D5blZX.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/tempat-avMNsvTT.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/audio-Cc-dGvj-.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu1-eC1cL7_R.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/src/sehari/modern-Bj9aZ2fM.css">
 </head>
 <body>
 <div id="app">
 <div id="gl"></div>
-<div id="fade"></div>
-<div id="cap"></div>
-<div id="hp"></div>
-
+<div id="ui">
 <div id="hud" class="hidden">
-  <div class="res">
-    <div class="pill"><b>Energi</b><div class="pips" id="pips"></div><span id="eDelta"></span></div>
-    <div class="pill"><b>Uang</b><span class="money" id="money"></span><span id="mDelta"></span></div>
+  <div class="hudL">
+    <div class="ph hati" id="hearts" role="img" aria-label="Hati"></div>
+    <div class="ph energi" role="img" aria-label="Energi"><i class="ic"></i><span class="bars" id="pips"></span><span id="eDelta"></span></div>
+    <div class="ph uang"><i class="ic"></i><span class="money" id="money"></span><span id="mDelta"></span></div>
   </div>
-  <div class="hudRight">
-    <div class="pill"><div class="hearts" id="hearts"></div></div>
-    <div id="goal"><div class="pill"><div class="gt"><span id="gDay"></span><b id="gTitle" style="font-size:17px"></b></div><div class="bar" id="gBar"></div></div></div>
+  <div class="hudR">
+    <div class="langkah" id="gBar" role="img" aria-label="Kemajuan hari ini"></div>
+    <div class="ph jam"><i class="ic" id="jamIc"></i><span id="jam"></span></div>
+    <button id="setBtn" type="button" aria-label="Pengaturan" title="Pengaturan (Esc)"><i class="ic"></i></button>
   </div>
 </div>
 
 <div id="cv" class="hidden"><div class="lbl" id="cvLbl">CV Oyen</div><div class="page" id="cvPage"></div></div>
 
 <div id="dialog" class="off">
-  <div class="when" id="when"></div>
-  <div class="q" id="q"></div>
+  <div class="tanya"><div class="nama"><span class="potret"><img src="sehari/ui/oyen-wajah.png" alt=""></span>Oyen</div><div class="q" id="q"></div><div id="when" hidden></div></div>
   <div class="choices" id="choices">
-    <button class="choice" id="c1"><span class="key">1</span><span class="t"></span><span class="cost"></span></button>
-    <button class="choice" id="c2"><span class="key">2</span><span class="t"></span><span class="cost"></span></button>
+    <button class="choice" id="c1"><i class="ic"></i><span class="t"></span><span class="cost"></span></button>
+    <button class="choice" id="c2"><i class="ic"></i><span class="t"></span><span class="cost"></span></button>
   </div>
-  <div class="result hidden" id="result"><div class="line" id="line"></div><button class="btn dark" id="nextBtn">Lanjut</button></div>
+  <div class="result hidden" id="result"><div class="ilus"><span class="chip navy"><i class="ic ic-calendar"></i><span id="ilusHari"></span></span></div><div class="chips" id="resChips"></div><div class="line" id="line"></div><button class="btn" id="nextBtn"><span>Lanjutkan</span><i class="ic ic-arrow"></i></button></div>
 </div>
 
+<div id="hp"></div>
 <div class="screen hidden" id="modal"></div>
-<button id="snd" type="button" aria-label="Matikan suara"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<div class="screen" id="loading"><div class="ld"><div id="ldTxt">Menyiapkan hari Oyen…</div><div class="track"><i id="ldBar"></i></div></div></div>
+<div class="screen hidden" id="menu" role="dialog" aria-modal="true" aria-label="Pengaturan"></div>
+<div id="fade"><div id="cap"><div class="lencana"><i class="ic ic-pin" id="capIc"></i></div><div class="tujuan" id="capTxt"></div><div class="jejak"><i class="ic"></i><i class="ic"></i><i class="ic"></i><i class="ic"></i></div></div></div>
+<div id="loading"><div class="potret"><img src="sehari/ui/oyen-wajah.png" alt=""></div><div class="namaGame"><b>Sehari Bareng</b><strong>Oyen</strong></div><div class="track"><i id="ldBar"></i></div><div id="ldTxt">Menyiapkan hari Oyen…</div></div>
+</div>
 </div>
 </body>
 </html>
