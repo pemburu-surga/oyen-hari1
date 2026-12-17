@@ -7,7 +7,12 @@
 <link rel="icon" href="data:,">
 <title>Sehari Bareng Oyen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<!-- the fonts never hold the page back: the stylesheet is applied when it arrives (audit 17 Des #3) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap" rel="stylesheet"></noscript>
+<!-- the loading screen's own pictures first -->
+<link rel="preload" as="image" href="sehari/ui/oyen-wajah.png" fetchpriority="high">
+<link rel="preload" as="image" href="sehari/ui/bg-burst.jpg" fetchpriority="high">
 <script>
 /* Game selalu mendatar (arahan Rahmad, 10 Des 2026). HP dipegang tegak: seluruh #app diputar 90 derajat searah jarum jam,
    lebar dan tingginya ditukar, tanpa layar "Putar HP". html.mob = layar game pendek (HP mendatar): tata letak ringkas. */
@@ -35,7 +40,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
 #loading .namaGame strong{display:block;margin-top:-13px;font:900 65px/78px Nunito,system-ui,sans-serif;color:#ffcb43;-webkit-text-stroke:8px #19233d;paint-order:stroke fill;text-shadow:0 5px 0 #0b142c}
 #loading .track{margin-top:29px;width:320px;height:18px;border-radius:10px;background:#10192d;border:1.5px solid #607594;padding:2.5px;box-sizing:border-box;overflow:hidden}
 #ldBar{display:block;height:100%;border-radius:6px;background:linear-gradient(#ffe687,#ffaa22);width:3%;transition:width .25s}
-#ldTxt{margin-top:12px;font:800 16px/22px Nunito,system-ui,sans-serif;color:#eff3ff}
+#ldTxt{margin-top:12px;font:800 16px/22px Nunito,system-ui,sans-serif;color:#eff3ff;text-align:center;padding:0 16px}
+#ldUlang{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px;font:600 14px/19px Inter,system-ui,sans-serif;color:#ffe2d4;text-align:center;padding:0 20px}
+#ldUlang[hidden]{display:none}
+#ldUlang button{height:44px;padding:0 22px;border-radius:14px;border:2.5px solid #19233d;background:linear-gradient(#ffe582,#ffbd30);box-shadow:0 3px 0 #19233d;font:900 16px/22px Nunito,system-ui,sans-serif;color:#19233d;cursor:pointer}
+/* a phone held upright: the game turns itself sideways; the first time, a short hint says to turn the phone (audit 17 Des #15) */
+#putar{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);box-sizing:border-box;padding:10px 16px;border-radius:16px;background:#19233d;color:#fff;font:700 14px/19px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .3s}
+#putar[hidden]{display:none}
+#putar i{flex:none;width:26px;height:26px;background:#ffcb43;-webkit-mask:var(--i-device) center/contain no-repeat;mask:var(--i-device) center/contain no-repeat;animation:putarHp 1.6s ease-in-out infinite}
+@keyframes putarHp{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 </style>
 <script>
 /* A url() inside a custom property resolves where var() uses it. In the built game that is the CSS file under assets/, not this page,
@@ -44,34 +57,53 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
  while((m=re.exec(s.textContent)))r.setProperty(m[1],'url("'+new URL(m[2],document.baseURI).href+'")');})();
 </script>
 <script>
-/* Model Oyen (2 file, ±21 MB mentah, ±9 MB terkompresi) diunduh BERSAMAAN sejak HTML dibaca (dulu berurutan, setelah semua
-   modul JS), dengan bar kemajuan. Rig.js memanggil fetch() untuk file yang sama; panggilan itu dilayani dari unduhan ini.
-   Hanya di halaman game; kode film tidak tersentuh. Ukuran mentah di bawah hanya untuk bar (kalau rig berubah, bar sedikit meleset). */
-(function(){var BIN={'oyen-rig.bin':14977944,'oyen-chub.bin':6282120},got={},tot=0,P={},k;for(k in BIN)tot+=BIN[k];
- function bar(pct,txt){var b=document.getElementById('ldBar'),t=document.getElementById('ldTxt');if(b)b.style.width=pct+'%';if(t&&txt)t.textContent=txt;}
- function prog(){var s=0;for(var k in got)s+=got[k];bar(Math.max(3,Math.min(97,Math.round(s/tot*100))));}
- function load(name){return fetch('classic3d/'+name).then(function(r){if(!r.ok||!r.body||!window.ReadableStream)return r.arrayBuffer();
-  var rd=r.body.getReader(),parts=[],n=0;return (function pump(){return rd.read().then(function(x){
-   if(x.done){var b=new Uint8Array(n),o=0;parts.forEach(function(p){b.set(p,o);o+=p.length;});return b.buffer;}
-   parts.push(x.value);n+=x.value.length;got[name]=n;prog();return pump();});})();});}
- for(k in BIN)P[k]=load(k);
- Promise.all(Object.keys(P).map(function(k){return P[k];})).then(function(){bar(100,'Menata kamar Oyen…');},function(){});
- var f=window.fetch;window.fetch=function(u){var s=String(u&&u.url||u);for(var k in P)if(s.slice(-k.length-1)==='/'+k){var p=P[k];delete P[k];
-  return p.then(function(b){return new Response(b);});}return f.apply(this,arguments);};})();
+/* Model Oyen (2 file, ±21 MB mentah, ±9 MB terkompresi) diunduh BERSAMAAN sejak HTML dibaca, dengan bar kemajuan dalam MB.
+   Rig.js memanggil fetch() untuk file yang sama; panggilan itu dilayani dari unduhan ini. Hanya di halaman game; kode film tidak tersentuh.
+   17 Des (audit #3): kalau unduhan berhenti 15 detik atau putus, layar muat menjelaskannya dan memberi tombol "Coba lagi";
+   file yang sudah selesai tidak diunduh ulang. Suara dan gambar kartu menunggu model selesai, supaya tidak berebut koneksi. */
+(function(){var BIN={'oyen-rig.bin':14977944,'oyen-chub.bin':6282120},got={},tot=0,D={},HAND={},k,lastSum=-1,lastT=Date.now(),stalled=false,F0=window.fetch.bind(window);
+ for(k in BIN)tot+=BIN[k];
+ function $(i){return document.getElementById(i);}
+ function mb(b){return (b/1048576).toFixed(1).replace('.',',');}
+ function sum(){var s=0;for(var k in got)s+=got[k];return s;}
+ function bar(pct,txt){var b=$('ldBar'),t=$('ldTxt');if(b)b.style.width=pct+'%';if(t&&txt)t.textContent=txt;}
+ function prog(){var s=sum();bar(Math.max(3,Math.min(97,Math.round(s/tot*100))),'Mengunduh Oyen dan teman-temannya · '+mb(s)+' dari '+mb(tot)+' MB');}
+ function ulang(on,msg){var u=$('ldUlang');if(!u)return;stalled=on;u.hidden=!on;if(on&&msg)$('ldPesan').textContent=msg;}
+ function attempt(name){var d=D[name];if(d.done)return;var ac=window.AbortController?new AbortController():null;d.ac=ac;got[name]=0;
+  F0('classic3d/'+name,ac?{signal:ac.signal}:{}).then(function(r){/* the page's own fetch: a retry never goes through the hand-over below */if(!r.ok)throw new Error('HTTP '+r.status);if(!r.body||!window.ReadableStream)return r.arrayBuffer();
+   var rd=r.body.getReader(),parts=[],n=0;return (function pump(){return rd.read().then(function(x){
+    if(x.done){var b=new Uint8Array(n),o=0;parts.forEach(function(p){b.set(p,o);o+=p.length;});return b.buffer;}
+    parts.push(x.value);n+=x.value.length;if(d.ac===ac){got[name]=n;prog();}return pump();});})();})
+  .then(function(buf){if(d.ac!==ac)return;d.done=true;got[name]=BIN[name];prog();d.res(buf);d.res=null;
+    if(Object.keys(D).every(function(k){return D[k].done;})){clearInterval(watch);ulang(false);bar(100,'Menata kamar Oyen…');window.SBO_MODEL_OK&&window.SBO_MODEL_OK();}},
+   function(){if(d.ac===ac)ulang(true,'Unduhan terputus. Periksa koneksi internetmu, lalu coba lagi.');});}
+ for(k in BIN){(function(k){var d={done:false};d.p=new Promise(function(res){d.res=res;});D[k]=d;HAND[k]=d.p;})(k);}
+ window.SBO_MODEL=new Promise(function(r){window.SBO_MODEL_OK=r;});
+ for(k in BIN)attempt(k);
+ /* no new bytes for 15 s: say so and offer a retry (the download may still recover by itself) */
+ var watch=setInterval(function(){var s=sum();if(s!==lastSum){lastSum=s;lastT=Date.now();if(stalled)ulang(false);return;}
+  if(!stalled&&Date.now()-lastT>15000)ulang(true,'Unduhan tersendat. Koneksimu mungkin sedang lambat.');},1000);
+ window.SBO_ULANG=function(){lastT=Date.now();lastSum=-1;ulang(false);for(var k in D){var d=D[k];if(d.done)continue;try{d.ac&&d.ac.abort();}catch(e){}attempt(k);}prog();};
+ window.fetch=function(u){var s=String(u&&u.url||u);for(var k in HAND)if(s.slice(-k.length-1)==='/'+k){var p=HAND[k];delete HAND[k];
+  return p.then(function(b){return new Response(b);});}return F0.apply(null,arguments);};
+ /* the pictures of the first cards and every icon, fetched after the models so the cards never open half-drawn (audit #17) */
+ window.SBO_GAMBAR=window.SBO_MODEL.then(function(){var st=document.documentElement.style,urls=['sehari/ui/ilustrasi-misi.png','sehari/ui/oyen-menyapa.png','sehari/ui/bg-hadiah.jpg'],i;
+  for(i=0;i<st.length;i++){var n=st[i];if(/^--(i|img)-/.test(n)){var m=st.getPropertyValue(n).match(/url\("?([^")]+)"?\)/);if(m)urls.push(m[1]);}}
+  return Promise.all(urls.map(function(u){return new Promise(function(r){var im=new Image();im.onload=im.onerror=function(){r();};im.src=u;});}));});})();
 </script>
   <script type="module" crossorigin src="./assets/_virtual/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="./assets/sehari-minggu1.html-l0sNRNKZ.js"></script>
   <script type="module" crossorigin src="./assets/_virtual/preload-helper-C7L2DPRd.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/ikon-pilihan-1uztYe7A.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/ikon-pilihan-DXYi-yQo.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/hari1-data-B1Z_RsQi.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu1-data-CtvTHleR.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu2-data-yQJXNAj8.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu1-play-CGaY-mVP.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu2-play-B1_aKk6a.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu3-data-BZLjjpK-.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu3-play-CTY0le4G.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu4-data-CIACq-ko.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu4-play-DDXfYbGo.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu1-data-CMriOE0u.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu2-data-DU30zjcF.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu1-play-D1hjHVF8.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu2-play-3COFLeZU.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu3-data-BMzQ5kU4.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu3-play-DA8COFaK.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu4-data-CTXp6V5G.js"></script>
+  <script type="module" crossorigin src="./assets/src/sehari/minggu4-play-xCoK1nKA.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/zones-BXhA8yV1.js"></script>
   <script type="module" crossorigin src="./assets/node_modules/three/build/three.core-Ck-_m4xT.js"></script>
   <script type="module" crossorigin src="./assets/src/cartoon-v5/primitives-DC_00F5C.js"></script>
@@ -83,8 +115,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
   <script type="module" crossorigin src="./assets/src/temenloker/Set-B5D5blZX.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/tempat-avMNsvTT.js"></script>
   <script type="module" crossorigin src="./assets/src/sehari/audio-Cc-dGvj-.js"></script>
-  <script type="module" crossorigin src="./assets/src/sehari/minggu1-eC1cL7_R.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/src/sehari/modern-Bj9aZ2fM.css">
+  <script type="module" crossorigin src="./assets/src/sehari/minggu1-DTTeXpdQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/src/sehari/modern-D81xPPYW.css">
 </head>
 <body>
 <div id="app">
@@ -94,7 +126,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
   <div class="hudL">
     <div class="ph hati" id="hearts" role="img" aria-label="Hati"></div>
     <div class="ph energi" role="img" aria-label="Energi"><i class="ic"></i><span class="bars" id="pips"></span><span id="eDelta"></span></div>
-    <div class="ph uang"><i class="ic"></i><span class="money" id="money"></span><span id="mDelta"></span></div>
+    <div class="ph uang" role="img" aria-label="Uang hari ini"><i class="ic"></i><span class="uangT"><small>Uang hari ini</small><span class="money" id="money"></span></span><span id="mDelta"></span></div>
   </div>
   <div class="hudR">
     <div class="langkah" id="gBar" role="img" aria-label="Kemajuan hari ini"></div>
@@ -115,11 +147,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#13203d}
 </div>
 
 <div id="hp"></div>
+<button class="btn putih hidden" id="skipBtn" type="button"><span>Lewati adegan</span><i class="ic ic-skip"></i></button>
 <div class="screen hidden" id="modal"></div>
 <div class="screen hidden" id="menu" role="dialog" aria-modal="true" aria-label="Pengaturan"></div>
 <div id="fade"><div id="cap"><div class="lencana"><i class="ic ic-pin" id="capIc"></i></div><div class="tujuan" id="capTxt"></div><div class="jejak"><i class="ic"></i><i class="ic"></i><i class="ic"></i><i class="ic"></i></div></div></div>
-<div id="loading"><div class="potret"><img src="sehari/ui/oyen-wajah.png" alt=""></div><div class="namaGame"><b>Sehari Bareng</b><strong>Oyen</strong></div><div class="track"><i id="ldBar"></i></div><div id="ldTxt">Menyiapkan hari Oyen…</div></div>
+<div id="loading"><div class="potret"><img src="sehari/ui/oyen-wajah.png" alt=""></div><div class="namaGame"><b>Sehari Bareng</b><strong>Oyen</strong></div><div class="track"><i id="ldBar"></i></div><div id="ldTxt">Menyiapkan hari Oyen…</div><div id="ldUlang" hidden><span id="ldPesan"></span><button type="button" onclick="window.SBO_ULANG&&window.SBO_ULANG()">Coba lagi</button></div></div>
 </div>
 </div>
+<div id="putar" hidden role="status"><i></i><span>Putar HP-mu ke posisi mendatar supaya lebih nyaman dimainkan.</span></div>
+<script>
+/* once, when the game first opens on an upright phone (html.rot): the hint, gone after 6 s, a tap, or turning the phone */
+(function(){var r=document.documentElement,h=document.getElementById('putar'),seen=false;try{seen=localStorage.getItem('sbo_putar')==='1';}catch(e){}
+ if(seen||!r.classList.contains('rot'))return;h.hidden=false;try{localStorage.setItem('sbo_putar','1');}catch(e){}
+ function tutup(){h.hidden=true;removeEventListener('resize',cek);}function cek(){if(!r.classList.contains('rot'))tutup();}
+ setTimeout(tutup,6000);h.addEventListener('pointerdown',tutup);addEventListener('resize',cek);})();
+</script>
 </body>
 </html>
